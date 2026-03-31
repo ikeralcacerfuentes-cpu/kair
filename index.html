@@ -1,0 +1,1325 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Kair">
+  <meta name="theme-color" content="#1B3A2A">
+  <meta charset="UTF-8"/>
+  <title>Kair · Registro diario</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <style>
+    :root {
+      --bg: #FAFAF8;
+      --card: #ffffff;
+      --accent: #2ac6a8;
+      --accent-dark: #1B3A2A;
+      --text-main: #111820;
+      --text-muted: #6b7280;
+      --text-light: #9ca3af;
+      --border: #e8e8e4;
+      --border-soft: #f0f0ec;
+      --success: #1B3A2A;
+      --warning: #92400e;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
+      background: var(--bg);
+      color: var(--text-main);
+      -webkit-font-smoothing: antialiased;
+    }
+    .app-wrapper {
+      min-height: 100vh;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 24px 16px 100px;
+    }
+    .app-card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--card);
+      border-radius: 20px;
+      padding: 24px 24px 28px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.06), 0 8px 32px rgba(0,0,0,0.06);
+      position: relative;
+      overflow: hidden;
+    }
+    .content { position: relative; z-index: 1; }
+
+    /* LOGO */
+    .kair-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    .kair-wordmark {
+      font-size: 1.1rem;
+      font-weight: 200;
+      letter-spacing: 0.28em;
+      color: var(--text-main);
+    }
+
+    /* USER BAR */
+    .user-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      background: rgba(27,58,42,0.04);
+      border: 1px solid rgba(27,58,42,0.1);
+    }
+    .user-bar-id { font-size: 0.75rem; color: var(--accent-dark); font-weight: 500; letter-spacing: 0.04em; }
+    .btn-logout { border: none; background: transparent; font-size: 0.7rem; color: var(--text-light); cursor: pointer; }
+    .btn-logout:hover { color: var(--text-muted); }
+
+    /* LOGIN BAR */
+    .login-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+    }
+    .login-bar input {
+      flex: 1;
+      border: none;
+      background: transparent;
+      font-size: 0.82rem;
+      color: var(--text-main);
+      outline: none;
+      font-family: inherit;
+    }
+    .login-bar input::placeholder { color: var(--text-light); }
+    .btn-login {
+      border: none;
+      border-radius: 6px;
+      padding: 5px 14px;
+      background: var(--accent-dark);
+      color: #fff;
+      font-size: 0.75rem;
+      font-weight: 500;
+      cursor: pointer;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+      font-family: inherit;
+    }
+    .login-error { font-size: 0.72rem; color: #b91c1c; margin-bottom: 10px; display: none; }
+
+    /* HEADER TEXTO */
+    .page-title { font-size: 1.15rem; font-weight: 400; color: var(--text-main); margin-bottom: 4px; letter-spacing: -0.01em; }
+    .page-subtitle { font-size: 0.8rem; color: var(--text-muted); margin-bottom: 20px; line-height: 1.5; }
+
+    /* SECTION CARDS */
+    .section-card {
+      border-radius: 12px;
+      padding: 14px 16px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      margin-bottom: 10px;
+    }
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .section-title {
+      font-size: 0.7rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+    .section-tag {
+      font-size: 0.65rem;
+      color: var(--accent-dark);
+      background: rgba(27,58,42,0.06);
+      padding: 2px 8px;
+      border-radius: 4px;
+      letter-spacing: 0.04em;
+    }
+
+    /* INSIGHT */
+    .insight-body { font-size: 0.82rem; color: var(--text-main); line-height: 1.6; }
+    .insight-callout {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      line-height: 1.5;
+      border-left: 2px solid var(--accent);
+    }
+    .insight-callout.equilibrio {
+      background: rgba(42,198,168,0.05);
+      color: #065f46;
+      border-color: var(--accent);
+    }
+    .insight-callout.recaida {
+      background: rgba(146,64,14,0.04);
+      color: var(--warning);
+      border-color: #d97706;
+    }
+
+    /* EVA SLIDERS */
+    .eva-block { margin-bottom: 16px; }
+    .eva-block:last-of-type { margin-bottom: 8px; }
+    .eva-question {
+      font-size: 0.82rem;
+      font-weight: 400;
+      color: var(--text-main);
+      margin-bottom: 8px;
+      line-height: 1.4;
+    }
+    .eva-scale {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.65rem;
+      color: var(--text-light);
+      margin-bottom: 5px;
+      letter-spacing: 0.02em;
+    }
+    .eva-row { display: flex; align-items: center; gap: 10px; }
+    .eva-val {
+      min-width: 28px;
+      text-align: center;
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: var(--accent-dark);
+      background: rgba(27,58,42,0.06);
+      border-radius: 5px;
+      padding: 2px 6px;
+      font-variant-numeric: tabular-nums;
+    }
+    input[type="range"] {
+      flex: 1;
+      -webkit-appearance: none;
+      appearance: none;
+      height: 3px;
+      border-radius: 999px;
+      background: var(--border);
+      outline: none;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--accent-dark);
+      border: 2px solid var(--card);
+      box-shadow: 0 0 0 2px var(--accent-dark);
+      cursor: pointer;
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--accent-dark);
+      border: 2px solid var(--card);
+      cursor: pointer;
+    }
+
+    /* BOTÓN PRINCIPAL */
+    .primary-btn {
+      width: 100%;
+      border: none;
+      border-radius: 8px;
+      padding: 11px;
+      font-size: 0.84rem;
+      font-weight: 500;
+      color: #fff;
+      background: var(--accent-dark);
+      cursor: pointer;
+      margin-top: 10px;
+      letter-spacing: 0.04em;
+      font-family: inherit;
+      transition: background 0.15s ease;
+    }
+    .primary-btn:hover { background: #142d20; }
+    .primary-btn:disabled { opacity: 0.5; cursor: default; }
+
+    /* RECOMENDACIONES */
+    .rec-item {
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border-soft);
+    }
+    .rec-item:last-child { border-bottom: none; padding-bottom: 0; }
+    .rec-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 3px;
+    }
+    .rec-cat {
+      font-size: 0.65rem;
+      font-weight: 500;
+      color: var(--accent-dark);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+    }
+    .rec-days-tag {
+      font-size: 0.63rem;
+      color: var(--text-light);
+      letter-spacing: 0.03em;
+    }
+    .rec-title {
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: var(--text-main);
+      margin-bottom: 3px;
+    }
+    .rec-body {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+    .rec-reference details { margin-top: 5px; }
+    .rec-reference summary {
+      font-size: 0.65rem;
+      color: var(--accent);
+      cursor: pointer;
+      list-style: none;
+      letter-spacing: 0.03em;
+    }
+    .rec-reference summary::-webkit-details-marker { display: none; }
+    .rec-ref-body {
+      font-size: 0.63rem;
+      color: var(--text-light);
+      line-height: 1.5;
+      margin-top: 4px;
+      font-style: italic;
+    }
+    .rec-ref-body a { color: var(--accent); text-decoration: none; }
+    .rec-empty { font-size: 0.8rem; color: var(--text-muted); }
+
+    /* GRÁFICA */
+    .chart-wrap { overflow-x: auto; margin-top: 2px; }
+    canvas { display: block; }
+
+    /* BANNER PERFIL */
+    .perfil-banner {
+      display: none;
+      border-radius: 12px;
+      background: rgba(27,58,42,0.03);
+      border: 1px solid rgba(27,58,42,0.12);
+      padding: 14px 16px;
+      margin-bottom: 10px;
+    }
+    .perfil-banner-title {
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: var(--text-main);
+      margin-bottom: 4px;
+    }
+    .perfil-banner-body {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+      line-height: 1.5;
+    }
+    .btn-crear-perfil {
+      border: none;
+      border-radius: 6px;
+      padding: 8px 16px;
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: #fff;
+      background: var(--accent-dark);
+      cursor: pointer;
+      font-family: inherit;
+      letter-spacing: 0.03em;
+    }
+
+    /* ASOCIADOS */
+    .asociados-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .asociado-card {
+      border-radius: 8px;
+      padding: 12px;
+      background: var(--card);
+      border: 1px solid var(--border);
+    }
+    .asociado-name {
+      font-size: 0.74rem;
+      font-weight: 500;
+      color: var(--text-main);
+      margin-bottom: 4px;
+    }
+    .asociado-tag {
+      font-size: 0.63rem;
+      color: var(--text-light);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    /* FOOTER */
+    .footer-note {
+      margin-top: 14px;
+      font-size: 0.65rem;
+      color: var(--text-light);
+      line-height: 1.5;
+      letter-spacing: 0.01em;
+    }
+
+    /* MODALES */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(17,24,32,0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      padding: 20px;
+    }
+    .modal {
+      width: 100%;
+      max-width: 380px;
+      background: var(--card);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+    }
+    .modal-title { font-size: 0.95rem; font-weight: 500; color: var(--text-main); margin-bottom: 10px; }
+    .modal-body { font-size: 0.78rem; color: var(--text-muted); line-height: 1.6; margin-bottom: 8px; }
+    .modal-actions { margin-top: 16px; display: flex; justify-content: flex-end; gap: 8px; }
+    .btn-sm { border-radius: 6px; padding: 7px 16px; border: none; cursor: pointer; font-size: 0.78rem; font-family: inherit; }
+    .btn-sm-primary { background: var(--accent-dark); color: #fff; font-weight: 500; }
+    .btn-sm-ghost { background: var(--bg); color: var(--text-muted); border: 1px solid var(--border); }
+    .risk-box {
+      border-radius: 8px;
+      padding: 10px 12px;
+      background: rgba(185,28,28,0.04);
+      border: 1px solid rgba(185,28,28,0.15);
+      font-size: 0.76rem;
+      color: #7f1d1d;
+      margin-top: 8px;
+      line-height: 1.5;
+    }
+
+    /* ONBOARDING */
+    .onboarding-overlay {
+      position: absolute;
+      inset: 0;
+      background: var(--accent-dark);
+      color: #fff;
+      padding: 32px 28px;
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      align-items: flex-start;
+      z-index: 10;
+      border-radius: 20px;
+    }
+    .onb-progress {
+      width: 100%;
+      height: 2px;
+      background: rgba(255,255,255,0.15);
+      border-radius: 999px;
+      margin-bottom: 48px;
+      overflow: hidden;
+    }
+    .onb-progress-inner {
+      height: 100%;
+      background: #fff;
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+    .onb-title {
+      font-size: 1.5rem;
+      font-weight: 300;
+      margin-bottom: 14px;
+      letter-spacing: -0.01em;
+      line-height: 1.3;
+    }
+    .onb-text {
+      font-size: 0.88rem;
+      line-height: 1.6;
+      opacity: 0.8;
+      max-width: 320px;
+      margin-bottom: 48px;
+    }
+    .onb-btn {
+      border: 1px solid rgba(255,255,255,0.3);
+      border-radius: 6px;
+      padding: 9px 20px;
+      font-size: 0.8rem;
+      font-weight: 400;
+      color: #fff;
+      background: transparent;
+      cursor: pointer;
+      letter-spacing: 0.06em;
+      font-family: inherit;
+    }
+
+    /* GAIA */
+    .gaia-btn {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      border: 1px solid rgba(27,58,42,0.2);
+      background: var(--card);
+      color: var(--accent-dark);
+      font-size: 0.72rem;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: inherit;
+      transition: box-shadow 0.2s;
+    }
+    .gaia-btn:hover { box-shadow: 0 6px 24px rgba(0,0,0,0.14); }
+    .gaia-panel {
+      position: fixed;
+      bottom: 82px;
+      right: 20px;
+      width: 320px;
+      max-height: 460px;
+      background: var(--card);
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      box-shadow: 0 12px 40px rgba(0,0,0,0.12);
+      display: none;
+      flex-direction: column;
+      z-index: 99;
+      overflow: hidden;
+    }
+    .gaia-header {
+      padding: 14px 16px;
+      background: var(--accent-dark);
+      color: #fff;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .gaia-header-text {}
+    .gaia-name { font-size: 0.84rem; font-weight: 400; letter-spacing: 0.06em; }
+    .gaia-desc { font-size: 0.68rem; opacity: 0.65; margin-top: 1px; letter-spacing: 0.03em; }
+    .gaia-close { border: none; background: transparent; color: #fff; font-size: 1rem; cursor: pointer; opacity: 0.6; }
+    .gaia-close:hover { opacity: 1; }
+    .gaia-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .gaia-msg {
+      max-width: 88%;
+      padding: 8px 11px;
+      border-radius: 10px;
+      font-size: 0.76rem;
+      line-height: 1.5;
+      font-family: inherit;
+    }
+    .gaia-msg.bot {
+      background: var(--bg);
+      color: var(--text-main);
+      align-self: flex-start;
+      border: 1px solid var(--border);
+      border-bottom-left-radius: 3px;
+    }
+    .gaia-msg.user {
+      background: var(--accent-dark);
+      color: #fff;
+      align-self: flex-end;
+      border-bottom-right-radius: 3px;
+    }
+    .gaia-input-row {
+      display: flex;
+      gap: 6px;
+      padding: 10px 12px;
+      border-top: 1px solid var(--border);
+    }
+    .gaia-input {
+      flex: 1;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 7px 10px;
+      font-size: 0.76rem;
+      font-family: inherit;
+      background: var(--bg);
+      color: var(--text-main);
+      outline: none;
+    }
+    .gaia-input:focus { border-color: var(--accent-dark); }
+    .gaia-send {
+      border: none;
+      border-radius: 6px;
+      padding: 7px 12px;
+      background: var(--accent-dark);
+      color: #fff;
+      font-size: 0.74rem;
+      font-weight: 500;
+      cursor: pointer;
+      font-family: inherit;
+      letter-spacing: 0.04em;
+    }
+
+    /* INSTALAR */
+    #installBtn {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      padding: 5px 14px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text-muted);
+      font-size: 0.7rem;
+      cursor: pointer;
+      z-index: 200;
+      font-family: inherit;
+      letter-spacing: 0.04em;
+    }
+
+    /* RECORDATORIO BTN */
+    .reminder-btn {
+      width: 100%;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.76rem;
+      padding: 8px;
+      cursor: pointer;
+      margin-top: 10px;
+      font-family: inherit;
+      letter-spacing: 0.03em;
+      transition: border-color 0.15s, color 0.15s;
+    }
+    .reminder-btn:hover { border-color: var(--accent-dark); color: var(--accent-dark); }
+
+    /* RESPONSIVE */
+    @media (min-width: 860px) {
+      .app-wrapper { align-items: center; padding: 40px 24px 80px; }
+      .app-card { max-width: 520px; }
+    }
+    @media (min-width: 1200px) {
+      .app-wrapper { padding: 48px 40px; }
+      .app-card { max-width: 560px; }
+    }
+    @media (max-width: 480px) {
+      .app-card { border-radius: 16px; padding: 18px 16px 22px; }
+      .gaia-panel { width: calc(100vw - 32px); right: 16px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- DISCLAIMER LEGAL -->
+<div id="legalModal" class="modal-backdrop" style="display:flex;">
+  <div class="modal">
+    <div class="modal-title">Aviso de uso</div>
+    <div class="modal-body">Kair tiene fines educativos y de autoconocimiento. No está diseñada para diagnosticar, tratar ni sustituir la valoración de ningún profesional sanitario.</div>
+    <div class="modal-body">Las recomendaciones son orientativas. Si tus síntomas empeoran o tienes pensamientos de hacerte daño, contacta con un profesional o llama al 112.</div>
+    <div class="modal-body" style="margin-bottom:0;">Al continuar, aceptas el uso de la app bajo tu propia responsabilidad.</div>
+    <div class="modal-actions" style="justify-content:center;">
+      <button class="btn-sm btn-sm-primary" onclick="acceptLegal()">Aceptar y continuar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL RECORDATORIO -->
+<div id="reminderModal" class="modal-backdrop" style="display:none;">
+  <div class="modal">
+    <div class="modal-title">Recordatorio diario</div>
+    <div class="modal-body">Selecciona la hora a la que quieres que te recordemos hacer tu registro.</div>
+    <input id="reminderTime" style="width:100%;padding:8px 10px;border:1px solid var(--border);border-radius:6px;font-size:0.82rem;font-family:inherit;background:var(--bg);color:var(--text-main);" type="time"/>
+    <div class="modal-actions">
+      <button class="btn-sm btn-sm-ghost" onclick="closeReminderModal()">Cancelar</button>
+      <button class="btn-sm btn-sm-primary" onclick="confirmReminder()">Crear recordatorio</button>
+    </div>
+  </div>
+</div>
+
+<!-- BOTÓN INSTALAR -->
+<button id="installBtn" onclick="openInstallHelp()">Instalar</button>
+
+<!-- GAIA BTN -->
+<button class="gaia-btn" onclick="toggleGaia()" title="GAIA · Asistente Kair">G</button>
+
+<!-- GAIA PANEL -->
+<div id="gaiaPanel" class="gaia-panel">
+  <div class="gaia-header">
+    <div class="gaia-header-text">
+      <div class="gaia-name">GAIA</div>
+      <div class="gaia-desc">Asistente de bienestar · Kair</div>
+    </div>
+    <button class="gaia-close" onclick="toggleGaia()">×</button>
+  </div>
+  <div id="gaiaMessages" class="gaia-messages">
+    <div class="gaia-msg bot">Hola. Soy GAIA, tu asistente de bienestar dentro de Kair. Puedo explicarte tus recomendaciones, hablar sobre hábitos, suplementos o cómo interpretar tus registros. ¿En qué puedo ayudarte?</div>
+  </div>
+  <div class="gaia-input-row">
+    <input id="gaiaInput" class="gaia-input" type="text" placeholder="Escribe tu consulta..." onkeydown="if(event.key==='Enter')sendGaia()"/>
+    <button class="gaia-send" onclick="sendGaia()">Enviar</button>
+  </div>
+</div>
+
+<div class="app-wrapper">
+  <div class="app-card">
+
+    <!-- ONBOARDING -->
+    <div id="onboardingOverlay" class="onboarding-overlay">
+      <div class="onb-progress"><div id="progressInner" class="onb-progress-inner"></div></div>
+      <div id="onbTitle" class="onb-title"></div>
+      <div id="onbText" class="onb-text"></div>
+      <button class="onb-btn" onclick="nextOnboardingStep()">Continuar</button>
+    </div>
+
+    <div class="content">
+
+      <!-- LOGO KAIR -->
+      <div class="kair-logo">
+        <svg width="28" height="28" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+          <line x1="34" y1="15" x2="34" y2="85" stroke="#1B3A2A" stroke-width="7" stroke-linecap="round"/>
+          <line x1="41" y1="38" x2="72" y2="15" stroke="#1B3A2A" stroke-width="7" stroke-linecap="round"/>
+          <line x1="41" y1="62" x2="72" y2="85" stroke="#1B3A2A" stroke-width="7" stroke-linecap="round"/>
+          <circle cx="54" cy="50" r="7.5" fill="#2ac6a8"/>
+        </svg>
+        <span class="kair-wordmark">kair</span>
+      </div>
+
+      <!-- BARRA USUARIO -->
+      <div id="userBar" class="user-bar">
+        <span class="user-bar-id" id="userBarId"></span>
+        <button class="btn-logout" onclick="logout()">Cerrar sesión</button>
+      </div>
+
+      <!-- LOGIN SIEMPRE VISIBLE -->
+      <div id="loginBar" class="login-bar">
+        <input id="loginInput" type="text" placeholder="Accede con tu ID para recomendaciones personalizadas" onkeydown="if(event.key==='Enter')loginFromBar()"/>
+        <button class="btn-login" onclick="loginFromBar()">Entrar</button>
+      </div>
+      <div id="loginError" class="login-error"></div>
+
+      <div class="page-title">Registro diario</div>
+      <div class="page-subtitle">Responde las cinco preguntas y recibe tus recomendaciones del día.</div>
+
+      <!-- INSIGHT -->
+      <div id="insightCard" class="section-card" style="display:none;">
+        <div class="section-header">
+          <span class="section-title">Insight</span>
+          <span class="section-tag" id="insightTag"></span>
+        </div>
+        <div id="insightText" class="insight-body"></div>
+        <div id="insightExtra"></div>
+      </div>
+
+      <!-- EVAs -->
+      <div class="section-card">
+        <div class="section-header">
+          <span class="section-title">Estado de hoy</span>
+        </div>
+
+        <div class="eva-block">
+          <div class="eva-question">¿Cuán triste te has sentido hoy?</div>
+          <div class="eva-scale"><span>0 · Nada</span><span>10 · Extremadamente</span></div>
+          <div class="eva-row">
+            <input type="range" min="0" max="10" value="0" id="slide-tristeza"/>
+            <span id="val-tristeza" class="eva-val">0</span>
+          </div>
+        </div>
+
+        <div class="eva-block">
+          <div class="eva-question">¿Cuán estresado/a te has sentido hoy?</div>
+          <div class="eva-scale"><span>0 · Nada</span><span>10 · Extremadamente</span></div>
+          <div class="eva-row">
+            <input type="range" min="0" max="10" value="0" id="slide-estres"/>
+            <span id="val-estres" class="eva-val">0</span>
+          </div>
+        </div>
+
+        <div class="eva-block">
+          <div class="eva-question">¿Cuán fatigado/a te has sentido hoy?</div>
+          <div class="eva-scale"><span>0 · Nada</span><span>10 · Extremadamente</span></div>
+          <div class="eva-row">
+            <input type="range" min="0" max="10" value="0" id="slide-fatiga"/>
+            <span id="val-fatiga" class="eva-val">0</span>
+          </div>
+        </div>
+
+        <div class="eva-block">
+          <div class="eva-question">¿Cómo valorarías la calidad de tu sueño?</div>
+          <div class="eva-scale"><span>0 · Muy mala</span><span>10 · Muy buena</span></div>
+          <div class="eva-row">
+            <input type="range" min="0" max="10" value="5" id="slide-sueno"/>
+            <span id="val-sueno" class="eva-val">5</span>
+          </div>
+        </div>
+
+        <div class="eva-block">
+          <div class="eva-question">¿Cuán intensas han sido tus molestias digestivas hoy?</div>
+          <div class="eva-scale"><span>0 · Sin síntomas</span><span>10 · Muy intensas</span></div>
+          <div class="eva-row">
+            <input type="range" min="0" max="10" value="0" id="slide-digestion"/>
+            <span id="val-digestion" class="eva-val">0</span>
+          </div>
+        </div>
+
+        <button id="saveBtn" class="primary-btn" onclick="saveToday()">Registrar</button>
+      </div>
+
+      <!-- RECOMENDACIONES -->
+      <div class="section-card">
+        <div class="section-header">
+          <span class="section-title">Recomendaciones</span>
+        </div>
+        <div id="recContainer"><p class="rec-empty">Registra tu estado para ver tus recomendaciones del día.</p></div>
+      </div>
+
+      <!-- GRÁFICA -->
+      <div id="chartCard" class="section-card" style="display:none;">
+        <div class="section-header">
+          <span class="section-title">Progreso</span>
+          <span class="section-tag">14 días</span>
+        </div>
+        <div class="chart-wrap"><canvas id="progressChart" height="130"></canvas></div>
+      </div>
+
+      <!-- BANNER PERFIL (modo invitado) -->
+      <div id="perfilBanner" class="perfil-banner">
+        <div class="perfil-banner-title">Recomendaciones personalizadas</div>
+        <div class="perfil-banner-body">Crea tu perfil Kair completando los cuestionarios y tus recomendaciones se adaptarán a tu personalidad, alimentación e historial emocional.</div>
+        <button class="btn-crear-perfil" onclick="window.location.href='cuestionarios.html'">Crear perfil</button>
+      </div>
+
+      <!-- ASOCIADOS -->
+      <div class="section-card">
+        <div class="section-header">
+          <span class="section-title">Red Kair</span>
+        </div>
+        <div style="font-size:0.74rem;color:var(--text-muted);line-height:1.5;margin-bottom:10px;">Profesionales y centros que forman parte del ecosistema Kair.</div>
+        <div class="asociados-grid">
+          <div class="asociado-card">
+            <div class="asociado-name">Clínica integrativa</div>
+            <div class="asociado-tag">Próximamente</div>
+          </div>
+          <div class="asociado-card">
+            <div class="asociado-name">Psicología clínica</div>
+            <div class="asociado-tag">Próximamente</div>
+          </div>
+          <div class="asociado-card">
+            <div class="asociado-name">Nutrición funcional</div>
+            <div class="asociado-tag">Próximamente</div>
+          </div>
+          <div class="asociado-card">
+            <div class="asociado-name">Fitoterapia clínica</div>
+            <div class="asociado-tag">Próximamente</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-note">Kair tiene fines de autoconocimiento. No sustituye la valoración de ningún profesional sanitario. Las referencias científicas incluidas son orientativas.</div>
+
+      <button class="reminder-btn" id="reminderBtnEl" onclick="openReminderModal()">Crear recordatorio diario</button>
+
+    </div>
+  </div>
+</div>
+
+<script>
+// =====================================================
+// CONFIGURACIÓN SUPABASE
+// =====================================================
+const SUPABASE_URL = 'https://oxcncbcrujnaomruedrj.supabase.co';
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im94Y25jYmNydWpuYW9tcnVlZHJqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQ1MDY3OTEsImV4cCI6MjA5MDA4Mjc5MX0.1pD1Tw6rbVm6o4pJB1BAe8hNB-y91RlKNVPpFJSGcNI';
+// =====================================================
+
+// GAIA Gemini (opcional)
+const GEMINI_API_KEY = '';
+
+// PERFIL MEDIO para modo invitado
+const PERFIL_MEDIO = {
+  cse_total:18, cea_total:8, mae_perfil:'calma',
+  cpp_neuroticismo:0, cpp_conciencia:0,
+  cea5:1, cea6:1, cea8:1, cea10:1, cea3:2
+};
+
+let currentId = null, userProfile = null, modoInvitado = true, ultimosRegistros = [];
+
+const onboardingSteps = [
+  { title:'Bienvenido/a a Kair', text:'Tu perfil está listo. Cada registro diario hace que tus recomendaciones sean más precisas y personalizadas.' },
+  { title:'Cinco preguntas al día', text:'Escalas visuales analógicas que miden tristeza, estrés, fatiga, calidad del sueño y molestias digestivas. Menos de un minuto.' },
+  { title:'Recomendaciones basadas en evidencia', text:'Hábitos, alimentos, suplementos, fitoterapia y técnicas emocionales adaptadas a tu perfil y respaldadas por investigación científica.' }
+];
+let onboardingStep = 0;
+
+// ─── SUPABASE ─────────────────────────────────────────
+async function sbGet(table, filters) {
+  let url = `${SUPABASE_URL}/rest/v1/${table}?`;
+  Object.entries(filters).forEach(([k,v]) => { url += `${k}=eq.${encodeURIComponent(v)}&`; });
+  url += 'limit=1';
+  const r = await fetch(url, { headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` } });
+  const d = await r.json();
+  return d && d.length > 0 ? d[0] : null;
+}
+async function sbGetMany(table, filters, order, limit=50) {
+  let url = `${SUPABASE_URL}/rest/v1/${table}?`;
+  Object.entries(filters).forEach(([k,v]) => { url += `${k}=eq.${encodeURIComponent(v)}&`; });
+  if (order) url += `order=${order}&`;
+  url += `limit=${limit}`;
+  const r = await fetch(url, { headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` } });
+  return await r.json();
+}
+async function sbInsert(table, data) {
+  const r = await fetch(`${SUPABASE_URL}/rest/v1/${table}`, {
+    method:'POST',
+    headers:{ 'Content-Type':'application/json', apikey:SUPABASE_ANON_KEY, Authorization:`Bearer ${SUPABASE_ANON_KEY}`, Prefer:'return=representation' },
+    body: JSON.stringify(data)
+  });
+  const result = await r.json();
+  if (!r.ok) throw new Error(JSON.stringify(result));
+  return Array.isArray(result) ? result[0] : result;
+}
+async function sbUpdate(table, filters, data) {
+  let url = `${SUPABASE_URL}/rest/v1/${table}?`;
+  Object.entries(filters).forEach(([k,v]) => { url += `${k}=eq.${encodeURIComponent(v)}&`; });
+  await fetch(url, { method:'PATCH', headers:{ 'Content-Type':'application/json', apikey:SUPABASE_ANON_KEY, Authorization:`Bearer ${SUPABASE_ANON_KEY}` }, body:JSON.stringify(data) });
+}
+
+// ─── REFERENCIAS ──────────────────────────────────────
+const REFS = {
+  magnesio:`Schuster, J., Cycelskij, I., & Lopresti, A. (2025). Magnesium bisglycinate supplementation in healthy adults reporting poor sleep: A randomized, placebo-controlled trial. <em>Nature and Science of Sleep, 17</em>. <a href="https://doi.org/10.2147/NSS.S524348" target="_blank">doi.org/10.2147/NSS.S524348</a>`,
+  omega3:`Liao, Y., Xie, B., Zhang, H., et al. (2019). Efficacy of n-3 PUFAs in depression: A meta-analysis. <em>Translational Psychiatry, 9</em>, 190. <a href="https://doi.org/10.1038/s41398-019-0515-5" target="_blank">doi.org/10.1038/s41398-019-0515-5</a>`,
+  ashwagandha:`Chandrasekhar, K., Kapoor, J., & Anishetty, S. (2012). A prospective, randomized double-blind, placebo-controlled study of safety and efficacy of a high-concentration full-spectrum extract of ashwagandha root. <em>Indian Journal of Psychological Medicine, 34</em>(3), 255–262. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3573577/" target="_blank">PMC3573577</a>`,
+  probioticos:`Asad, A., Kirk, M., Zhu, S., et al. (2025). Effects of prebiotics and probiotics on symptoms of depression and anxiety in clinically diagnosed samples. <em>Nutrition Reviews, 83</em>(7), e1504–e1520. <a href="https://doi.org/10.1093/nutrit/nuae177" target="_blank">doi.org/10.1093/nutrit/nuae177</a>`,
+  paseo:`Olafsdottir, G., Cloke, P., Schulz, A., et al. (2020). Health benefits of walking in nature: A randomized controlled study. <em>Environment and Behavior, 52</em>(9), 943–969. <a href="https://doi.org/10.1177/0013916518800798" target="_blank">doi.org/10.1177/0013916518800798</a>`,
+  respiracion:`Laborde, S., Iskra, M., Zammit, N., et al. (2022). Effects of voluntary slow breathing on heart rate and heart rate variability: A systematic review and meta-analysis. <em>Neuroscience & Biobehavioral Reviews, 138</em>, 104711. <a href="https://doi.org/10.1016/j.neubiorev.2022.104711" target="_blank">doi.org/10.1016/j.neubiorev.2022.104711</a>`,
+  vitaminaD:`Ghaemi, S. N., et al. (2024). The effect of vitamin D supplementation on depression: A systematic review and dose-response meta-analysis. <em>Psychological Medicine</em>. <a href="https://doi.org/10.1017/S0033291724002514" target="_blank">doi.org/10.1017/S0033291724002514</a>`,
+  naturaleza:`Antonelli, M., Barbieri, G., & Donelli, D. (2019). Effects of forest bathing on levels of cortisol as a stress biomarker: A systematic review and meta-analysis. <em>International Journal of Biometeorology, 63</em>, 1117–1134. <a href="https://doi.org/10.1007/s00484-019-01717-x" target="_blank">doi.org/10.1007/s00484-019-01717-x</a>`,
+};
+
+// ─── MOTOR DE RECOMENDACIONES ─────────────────────────
+const MIN_DIAS = { suplemento:14, fitoterapia:10, habito:7, alimento:3, tecnica:2 };
+
+function calcularEquilibrio(d) {
+  return d.tristeza<=2 && d.estres<=3 && d.fatiga<=3 && d.sueno>=7 && d.digestion<=2;
+}
+function detectarRecaida(registros, dHoy) {
+  if (!registros || registros.length < 2) return false;
+  return calcularEquilibrio(registros[0]) && !calcularEquilibrio(dHoy);
+}
+function diasConMismaRec(registros, campo) {
+  if (!registros || registros.length === 0) return 0;
+  const primera = registros[0][campo];
+  let count = 0;
+  for (const r of registros) { if (r[campo]===primera) count++; else break; }
+  return count;
+}
+
+function recomendarHabito(p, d, registros) {
+  const { cse_total, cpp_neuroticismo, cpp_conciencia } = p;
+  const { estres, fatiga, tristeza, sueno } = d;
+  if (calcularEquilibrio(d)) return { titulo:'Mantén tu rutina de movimiento', texto:'Estás en equilibrio. El movimiento regular es lo que lo sostiene. Sigue con tu patrón actual.', ref:REFS.paseo, dias:MIN_DIAS.habito };
+  if (estres>=7||cse_total>=20) return { titulo:'Paseo sin pantallas', texto:'20 minutos caminando en un espacio natural sin dispositivos. Reduce el cortisol y reinicia el sistema nervioso.', ref:REFS.paseo, dias:MIN_DIAS.habito };
+  if (fatiga>=7||sueno<=3) return { titulo:'Exposición matutina a luz natural', texto:'Sal a la luz natural en los primeros 30 minutos del día. Regula el ritmo circadiano y reduce la fatiga de forma fisiológica.', ref:REFS.naturaleza, dias:MIN_DIAS.habito };
+  if (tristeza>=6||cpp_neuroticismo>=2) return { titulo:'Journaling de cinco minutos', texto:'Anota tres cosas que salieron bien hoy antes de dormir. Reduce la rumiación y mejora la calidad del sueño.', ref:null, dias:MIN_DIAS.habito };
+  return { titulo:'Movimiento suave diario', texto:'15 minutos de movimiento ligero. La regularidad produce más beneficio que la intensidad puntual.', ref:REFS.paseo, dias:MIN_DIAS.habito };
+}
+
+function recomendarAlimento(p, d, registros) {
+  const { cea_total, cea8, cea10 } = p;
+  const { estres, digestion, fatiga } = d;
+  if (calcularEquilibrio(d)) return { titulo:'Antioxidantes y grasas saludables', texto:'Mantén la incorporación de frutos rojos, verduras de colores variados y aceite de oliva virgen extra. Es lo que sostiene este estado.', ref:null, dias:MIN_DIAS.alimento };
+  if (digestion>=6||cea10<=1) return { titulo:'Verduras cocidas y caldo mineral', texto:'Prioriza verduras de fácil digestión al vapor o en caldo. Evita crudos y ultraprocesados hoy para dar descanso al intestino.', ref:null, dias:MIN_DIAS.alimento };
+  if (estres>=7&&cea8<=1) return { titulo:'Hidratación activa', texto:'El estrés eleva el cortisol y deshidrata los tejidos. 2 litros de agua hoy, preferiblemente con una pizca de sal marina y limón para mejorar la absorción celular.', ref:null, dias:MIN_DIAS.alimento };
+  if (fatiga>=6) return { titulo:'Grasas saludables en el desayuno', texto:'Aguacate, frutos secos o aceite de oliva virgen extra en la primera comida. Estabilizan la glucosa en sangre y son combustible directo para el cerebro.', ref:null, dias:MIN_DIAS.alimento };
+  return { titulo:'Pescado azul esta semana', texto:'Sardinas, caballa o salmón al menos dos veces. Los ácidos grasos EPA y DHA apoyan el estado de ánimo y reducen la neuroinflamación.', ref:REFS.omega3, dias:MIN_DIAS.alimento };
+}
+
+function recomendarSuplemento(p, d, registros) {
+  const dias = diasConMismaRec(registros, 'rec_suplemento');
+  const { cse_total, cpp_neuroticismo, cea5, cea6 } = p;
+  const { estres, fatiga, tristeza, digestion } = d;
+  if (dias>0 && dias<MIN_DIAS.suplemento && registros.length>0) {
+    return { titulo:registros[0].rec_suplemento, texto:`Día ${dias} de ${MIN_DIAS.suplemento}. Los suplementos necesitan un ciclo completo para mostrar sus efectos. Continúa el protocolo.`, ref:null, dias:MIN_DIAS.suplemento, mantener:true };
+  }
+  if (calcularEquilibrio(d)) return { titulo:'Magnesio bisglicinato · mantenimiento', texto:'En fase de equilibrio, el magnesio nocturno ayuda a sostener la calidad del sueño y la regulación del sistema nervioso autónomo.', ref:REFS.magnesio, dias:MIN_DIAS.suplemento };
+  if ((estres>=7||tristeza>=6)&&cse_total>=15) return { titulo:'Magnesio bisglicinato', texto:'Cofactor en más de 300 reacciones enzimáticas, incluyendo la síntesis de serotonina. Tómalo 30 minutos antes de dormir. La forma bisglicinato minimiza los efectos digestivos.', ref:REFS.magnesio, dias:MIN_DIAS.suplemento };
+  if (tristeza>=5||fatiga>=6) return { titulo:'Vitamina D3 + K2', texto:'La deficiencia de vitamina D está asociada con ánimo bajo, fatiga y mayor respuesta inflamatoria. La K2 dirige la vitamina D a los tejidos diana.', ref:REFS.vitaminaD, dias:MIN_DIAS.suplemento };
+  if (cea5<=1&&cpp_neuroticismo>=1) return { titulo:'Omega-3 EPA/DHA', texto:'Mínimo 1g de EPA+DHA diario. Las formulaciones con proporción EPA>60% tienen el mayor respaldo para la regulación del estado de ánimo.', ref:REFS.omega3, dias:MIN_DIAS.suplemento };
+  if (digestion>=5||cea6<=1) return { titulo:'Probiótico multiestirpe', texto:'Cepas de Lactobacillus y Bifidobacterium actúan sobre el eje intestino-cerebro. El 90% de la serotonina se produce en el intestino.', ref:REFS.probioticos, dias:MIN_DIAS.suplemento };
+  return { titulo:'Ashwagandha', texto:'Adaptógeno que regula el eje HPA reduciendo la producción de cortisol en situaciones de estrés crónico. Sin efecto de dependencia. Tómalo por la mañana.', ref:REFS.ashwagandha, dias:MIN_DIAS.suplemento };
+}
+
+function recomendarFitoterapia(p, d, registros) {
+  const dias = diasConMismaRec(registros, 'rec_fitoterapia');
+  const { cse_total, cpp_neuroticismo, cea10 } = p;
+  const { estres, tristeza, digestion, fatiga, sueno } = d;
+  if (dias>0&&dias<MIN_DIAS.fitoterapia&&registros.length>0) {
+    return { titulo:registros[0].rec_fitoterapia, texto:`Día ${dias} de ${MIN_DIAS.fitoterapia}. Las plantas medicinales requieren uso continuado para alcanzar concentraciones terapéuticas. Sigue el ciclo.`, ref:null, dias:MIN_DIAS.fitoterapia, mantener:true };
+  }
+  if (sueno<=4||(estres>=6&&cse_total>=18)) return { titulo:'Valeriana o Pasiflora', texto:'Infusión 30 minutos antes de dormir. Actúan sobre los receptores GABA sin generar tolerancia ni dependencia. Efecto apreciable a partir del séptimo día.', ref:null, dias:MIN_DIAS.fitoterapia };
+  if (tristeza>=5||(fatiga>=6&&estres>=5)) return { titulo:'Rhodiola rosea', texto:'Adaptógeno indicado en agotamiento mental y ánimo bajo. Tómala por la mañana — puede tener efecto activador. Contraindicada con antidepresivos ISRS.', ref:null, dias:MIN_DIAS.fitoterapia };
+  if (digestion>=5||cea10<=1) return { titulo:'Manzanilla o Melisa', texto:'Infusión tras las comidas. La manzanilla reduce los espasmos del tracto digestivo; la melisa actúa sobre el sistema nervioso entérico y tiene efecto ansiolítico suave.', ref:null, dias:MIN_DIAS.fitoterapia };
+  return { titulo:'Matcha', texto:'Combinación de L-teanina y cafeína natural. Produce activación cognitiva sin el pico de ansiedad del café. La L-teanina modula la excitación sin sedación.', ref:null, dias:MIN_DIAS.fitoterapia };
+}
+
+function recomendarTecnica(p, d, registros) {
+  const { cpp_neuroticismo, mae_perfil, cse_total } = p;
+  const { estres, tristeza, fatiga, sueno } = d;
+  if (calcularEquilibrio(d)) return { titulo:'Coherencia cardiaca · mantenimiento', texto:'5 segundos de inhalación, 5 de exhalación durante 5 minutos. Sincroniza el sistema nervioso autónomo y mantiene la variabilidad de la frecuencia cardiaca.', ref:REFS.respiracion, dias:MIN_DIAS.tecnica };
+  if (estres>=8||(estres>=6&&cse_total>=20)) return { titulo:'Respiración 4-7-8', texto:'Inhala 4 segundos, retén 7, exhala 8. Cuatro ciclos. Activa el nervio vago e induce respuesta parasimpática en menos de dos minutos.', ref:REFS.respiracion, dias:MIN_DIAS.tecnica };
+  if (tristeza>=6||(fatiga>=7&&sueno<=4)) return { titulo:'Body scan · 5 minutos', texto:'Lleva la atención desde los pies hasta la cabeza sin juzgar las sensaciones. Interrumpe el ciclo de rumiación y reconecta la conciencia con el cuerpo.', ref:null, dias:MIN_DIAS.tecnica };
+  if (mae_perfil==='naturaleza'||mae_perfil==='exploracion') return { titulo:'Baño de bosque · Shinrin-yoku', texto:'20 minutos en un entorno natural sin dispositivos, activando los cinco sentidos de forma consciente. Los niveles de cortisol salivary se reducen de manera medible.', ref:REFS.naturaleza, dias:MIN_DIAS.tecnica };
+  if (mae_perfil==='calma'||mae_perfil==='intelecto') return { titulo:'Escritura expresiva', texto:'10 minutos escribiendo sin editar ni juzgar sobre lo que sientes. La técnica de Pennebaker reduce el cortisol y facilita la integración emocional.', ref:null, dias:MIN_DIAS.tecnica };
+  return { titulo:'Coherencia cardiaca', texto:'5 segundos de inhalación, 5 de exhalación durante 5 minutos. Sincroniza corazón y cerebro a través del nervio vago.', ref:REFS.respiracion, dias:MIN_DIAS.tecnica };
+}
+
+function generarRecomendaciones(perfil, d, registros) {
+  return {
+    habito: recomendarHabito(perfil, d, registros),
+    alimento: recomendarAlimento(perfil, d, registros),
+    suplemento: recomendarSuplemento(perfil, d, registros),
+    fitoterapia: recomendarFitoterapia(perfil, d, registros),
+    tecnica: recomendarTecnica(perfil, d, registros)
+  };
+}
+
+function generarInsight(registros, dHoy) {
+  if (!registros||registros.length===0) return { texto:'Este es tu primer registro.', tipo:'normal' };
+  const enEquilibrio = calcularEquilibrio(dHoy);
+  const recaida = detectarRecaida(registros, dHoy);
+  const ultimo = registros[0];
+  if (enEquilibrio) {
+    const n = registros.filter(r=>calcularEquilibrio(r)).length;
+    return { texto:`Tus valores están dentro del rango de equilibrio. ${n} registro${n>1?'s':''} consecutivo${n>1?'s':''} en esta zona.`, tipo:'equilibrio', extra:'Sigue con tus hábitos actuales. El equilibrio no es un estado fijo — es un ritmo que se mantiene con constancia.' };
+  }
+  if (recaida) return { texto:'Hoy los valores han salido de la zona de equilibrio. Es información, no un retroceso.', tipo:'recaida', extra:'Los altibajos son parte del proceso. Puedes volver al equilibrio con los mismos hábitos que te llevaron hasta allí — sin necesidad de empezar de cero.' };
+  const diff = { t: dHoy.tristeza-ultimo.tristeza, e: dHoy.estres-ultimo.estres, f: dHoy.fatiga-ultimo.fatiga, s: dHoy.sueno-ultimo.sueno };
+  const partes = [];
+  if (diff.t>2) partes.push('el estado de ánimo ha bajado');
+  else if (diff.t<-2) partes.push('el estado de ánimo ha mejorado');
+  if (diff.e>2) partes.push('el estrés ha aumentado');
+  else if (diff.e<-2) partes.push('el estrés ha bajado');
+  if (diff.s>2) partes.push('la calidad del sueño ha mejorado');
+  else if (diff.s<-2) partes.push('la calidad del sueño ha empeorado');
+  if (diff.f>2) partes.push('la fatiga ha subido');
+  else if (diff.f<-2) partes.push('la fatiga ha bajado');
+  const texto = partes.length===0 ? 'Los valores se mantienen estables respecto al último registro.' : partes.map((p,i)=>i===0?p.charAt(0).toUpperCase()+p.slice(1):p).join(', ')+'.';
+  return { texto, tipo:'normal' };
+}
+
+function renderInsight(ins) {
+  document.getElementById('insightText').textContent = ins.texto;
+  const extra = document.getElementById('insightExtra');
+  const tag = document.getElementById('insightTag');
+  if (ins.tipo==='equilibrio') {
+    tag.textContent='En equilibrio'; tag.style.background='rgba(42,198,168,0.1)'; tag.style.color='#065f46';
+    extra.innerHTML=`<div class="insight-callout equilibrio">${ins.extra}</div>`;
+  } else if (ins.tipo==='recaida') {
+    tag.textContent=''; extra.innerHTML=`<div class="insight-callout recaida">${ins.extra}</div>`;
+  } else { tag.textContent=''; extra.innerHTML=''; }
+}
+
+function renderRecomendaciones(recs) {
+  const cats = [
+    { key:'habito', label:'Hábito' },
+    { key:'alimento', label:'Alimentación' },
+    { key:'suplemento', label:'Suplemento' },
+    { key:'fitoterapia', label:'Fitoterapia' },
+    { key:'tecnica', label:'Técnica' }
+  ];
+  let html='';
+  cats.forEach(({key,label})=>{
+    const r=recs[key];
+    const diasHtml = r.mantener ? `Día ${diasConMismaRec(ultimosRegistros,'rec_'+key)+1} / ${r.dias}` : `~${r.dias} días`;
+    const refHtml = r.ref ? `<div class="rec-reference"><details><summary>Ver referencia científica</summary><div class="rec-ref-body">${r.ref}</div></details></div>` : '';
+    html+=`<div class="rec-item">
+      <div class="rec-meta"><span class="rec-cat">${label}</span><span class="rec-days-tag">${diasHtml}</span></div>
+      <div class="rec-title">${r.titulo}</div>
+      <div class="rec-body">${r.texto}</div>
+      ${refHtml}
+    </div>`;
+  });
+  document.getElementById('recContainer').innerHTML=html;
+}
+
+// ─── GRÁFICA ──────────────────────────────────────────
+function renderGrafica(registros) {
+  if (!registros||registros.length<2) return;
+  document.getElementById('chartCard').style.display='block';
+  const canvas = document.getElementById('progressChart');
+  const ctx = canvas.getContext('2d');
+  const datos = registros.slice(0,14).reverse();
+  canvas.width = canvas.parentElement.offsetWidth||360;
+  canvas.height = 130;
+  const W=canvas.width, H=canvas.height;
+  const pad={top:14,right:10,bottom:26,left:26};
+  const cw=W-pad.left-pad.right, ch=H-pad.top-pad.bottom;
+  const n=datos.length;
+  ctx.clearRect(0,0,W,H);
+  function xP(i){return pad.left+(i/(n-1))*cw;}
+  function yP(v){return pad.top+ch-(v/10)*ch;}
+  ctx.strokeStyle='#f0f0ec'; ctx.lineWidth=0.5;
+  [0,5,10].forEach(v=>{ctx.beginPath();ctx.moveTo(pad.left,yP(v));ctx.lineTo(pad.left+cw,yP(v));ctx.stroke();});
+  const lines=[
+    {data:datos.map(r=>r.tristeza),color:'#b91c1c',label:'Tristeza'},
+    {data:datos.map(r=>r.estres),color:'#d97706',label:'Estrés'},
+    {data:datos.map(r=>r.sueno),color:'#2ac6a8',label:'Sueño'}
+  ];
+  lines.forEach(({data,color})=>{
+    ctx.strokeStyle=color; ctx.lineWidth=1.5;
+    ctx.beginPath();
+    data.forEach((v,i)=>i===0?ctx.moveTo(xP(i),yP(v)):ctx.lineTo(xP(i),yP(v)));
+    ctx.stroke();
+    data.forEach((v,i)=>{ctx.fillStyle=color;ctx.beginPath();ctx.arc(xP(i),yP(v),2.5,0,Math.PI*2);ctx.fill();});
+  });
+  ctx.fillStyle='#9ca3af'; ctx.font='9px system-ui'; ctx.textAlign='center';
+  datos.forEach((r,i)=>{if(i%Math.ceil(n/5)===0||i===n-1)ctx.fillText(r.fecha.slice(5),xP(i),H-6);});
+  ctx.font='9px system-ui'; ctx.textAlign='left';
+  lines.forEach(({color,label},i)=>{
+    ctx.fillStyle=color; ctx.fillRect(pad.left+i*72,2,7,7);
+    ctx.fillStyle='#9ca3af'; ctx.fillText(label,pad.left+i*72+10,10);
+  });
+}
+
+// ─── LOGIN ────────────────────────────────────────────
+function acceptLegal() {
+  document.getElementById('legalModal').style.display='none';
+  const stored=localStorage.getItem('kair_id');
+  if (stored) { document.getElementById('loginInput').value=stored; tryLogin(stored); }
+}
+
+async function loginFromBar() {
+  const id=document.getElementById('loginInput').value.trim();
+  if (!id) return;
+  await tryLogin(id);
+}
+
+async function tryLogin(id) {
+  try {
+    const perfil=await sbGet('perfiles',{uid:id});
+    if (!perfil) { showLoginError('ID no encontrado. Verifica que sea el mismo que usaste en los cuestionarios.'); return; }
+    if (perfil.riesgo) {
+      const el=document.getElementById('loginError');
+      el.innerHTML='<div class="risk-box">Por los resultados de tus cuestionarios, esta aplicación no está indicada para ti en este momento. Si estás pasando por un momento difícil, habla con alguien de confianza o llama al 024 / 112.</div>';
+      el.style.display='block'; return;
+    }
+    currentId=id; userProfile=perfil; modoInvitado=false;
+    localStorage.setItem('kair_id',id);
+    document.getElementById('loginBar').style.display='none';
+    document.getElementById('loginError').style.display='none';
+    document.getElementById('userBar').style.display='flex';
+    document.getElementById('userBarId').textContent=`ID · ${id}`;
+    document.getElementById('insightCard').style.display='block';
+    document.getElementById('perfilBanner').style.display='none';
+    if (!perfil.onboarding_done) { onboardingStep=0; updateOnboarding(); document.getElementById('onboardingOverlay').style.display='flex'; }
+    ultimosRegistros=await sbGetMany('registros',{uid:currentId},'fecha.desc',30);
+    if (ultimosRegistros&&ultimosRegistros.length>0) {
+      document.getElementById('insightText').textContent=`Último registro: ${ultimosRegistros[0].fecha}`;
+      renderGrafica(ultimosRegistros);
+    } else { document.getElementById('insightText').textContent='Sin registros todavía. Haz tu primer registro hoy.'; }
+  } catch(err) { console.error(err); showLoginError('Error de conexión. Inténtalo en unos minutos.'); }
+}
+
+function showLoginError(msg) {
+  const el=document.getElementById('loginError'); el.textContent=msg; el.style.display='block';
+}
+
+function logout() {
+  currentId=null; userProfile=null; modoInvitado=true; ultimosRegistros=[];
+  localStorage.removeItem('kair_id');
+  document.getElementById('userBar').style.display='none';
+  document.getElementById('loginBar').style.display='flex';
+  document.getElementById('insightCard').style.display='none';
+  document.getElementById('chartCard').style.display='none';
+  document.getElementById('perfilBanner').style.display='none';
+  document.getElementById('recContainer').innerHTML='<p class="rec-empty">Registra tu estado para ver tus recomendaciones del día.</p>';
+}
+
+// ─── ONBOARDING ──────────────────────────────────────
+function nextOnboardingStep() {
+  onboardingStep++;
+  if (onboardingStep>=onboardingSteps.length) {
+    document.getElementById('onboardingOverlay').style.display='none';
+    if (currentId) sbUpdate('perfiles',{uid:currentId},{onboarding_done:true}).catch(()=>{});
+  } else updateOnboarding();
+}
+function updateOnboarding() {
+  const s=onboardingSteps[onboardingStep];
+  document.getElementById('onbTitle').textContent=s.title;
+  document.getElementById('onbText').textContent=s.text;
+  document.getElementById('progressInner').style.width=((onboardingStep+1)/onboardingSteps.length*100)+'%';
+}
+
+// ─── GUARDAR REGISTRO ─────────────────────────────────
+async function saveToday() {
+  const d={
+    tristeza: parseInt(document.getElementById('slide-tristeza').value),
+    estres:   parseInt(document.getElementById('slide-estres').value),
+    fatiga:   parseInt(document.getElementById('slide-fatiga').value),
+    sueno:    parseInt(document.getElementById('slide-sueno').value),
+    digestion:parseInt(document.getElementById('slide-digestion').value)
+  };
+  const btn=document.getElementById('saveBtn');
+  btn.disabled=true; btn.textContent='Guardando...';
+  const perfil=modoInvitado?PERFIL_MEDIO:userProfile;
+  const registros=modoInvitado?[]:ultimosRegistros;
+  const recs=generarRecomendaciones(perfil,d,registros);
+  try {
+    if (!modoInvitado&&currentId) {
+      const ins=generarInsight(registros,d);
+      await sbInsert('registros',{
+        uid:currentId, fecha:new Date().toISOString().split('T')[0],
+        tristeza:d.tristeza, estres:d.estres, fatiga:d.fatiga, sueno:d.sueno, digestion:d.digestion,
+        insight:ins.texto,
+        rec_habito:recs.habito.titulo, rec_alimento:recs.alimento.titulo,
+        rec_suplemento:recs.suplemento.titulo, rec_fitoterapia:recs.fitoterapia.titulo,
+        rec_tecnica:recs.tecnica.titulo
+      });
+      ultimosRegistros=await sbGetMany('registros',{uid:currentId},'fecha.desc',30);
+      const insActualizado=generarInsight(ultimosRegistros.slice(1),d);
+      document.getElementById('insightCard').style.display='block';
+      renderInsight(insActualizado);
+      renderGrafica(ultimosRegistros);
+    }
+    renderRecomendaciones(recs);
+    if (modoInvitado) document.getElementById('perfilBanner').style.display='block';
+    btn.disabled=false; btn.textContent='Registrado';
+    setTimeout(()=>{btn.textContent='Registrar';},3000);
+  } catch(err) {
+    console.error(err); btn.disabled=false; btn.textContent='Registrar';
+    alert('Error al guardar. Inténtalo de nuevo.');
+  }
+}
+
+// ─── GAIA ─────────────────────────────────────────────
+const GAIA_KB = {
+  'magnesio':'El magnesio bisglicinato es cofactor en más de 300 reacciones enzimáticas, incluyendo la síntesis de serotonina y la regulación del eje HPA. La forma bisglicinato tiene alta biodisponibilidad y mínimo efecto laxante. Se recomienda tomarlo 30-60 minutos antes de dormir.',
+  'omega':'Los omega-3 EPA y DHA forman parte de las membranas neuronales. El EPA tiene mayor efecto sobre el estado de ánimo; el DHA sobre la estructura cerebral. Se recomienda un mínimo de 1g de EPA+DHA diario con proporción EPA>60%.',
+  'ashwagandha':'La ashwagandha regula el eje HPA reduciendo la producción de cortisol en situaciones de estrés crónico. No genera dependencia. Contraindicada con medicación tiroidea y antidepresivos ISRS.',
+  'probiótico':'Los probióticos actúan sobre el eje intestino-cerebro a través del nervio vago. El 90% de la serotonina se produce en el intestino. Las cepas con mayor respaldo son Lactobacillus rhamnosus y Bifidobacterium longum.',
+  'respiración':'La respiración lenta con exhalación prolongada activa el nervio vago, reduciendo la frecuencia cardiaca y los niveles de cortisol. La técnica 4-7-8 produce respuesta parasimpática en menos de dos minutos.',
+  'sueño':'La calidad del sueño en Kair se mide de 0 (muy mala) a 10 (muy buena). Los factores más relacionados con mejoras son: magnesio bisglicinato nocturno, valeriana o pasiflora, exposición a luz natural matutina y coherencia cardiaca antes de dormir.',
+  'equilibrio':'En Kair el equilibrio se define como: tristeza ≤2, estrés ≤3, fatiga ≤3, sueño ≥7 y digestión ≤2. Cuando alcanzas esos valores las recomendaciones cambian a modo mantenimiento.',
+  'recaída':'Los altibajos son parte del proceso de bienestar, no fracasos. Kair detecta cuándo has estado en equilibrio y has salido de él, y ajusta las recomendaciones para ayudarte a recuperarlo sin necesidad de empezar de cero.',
+  'vitamina':'La vitamina D3 tiene receptores en el cerebro y actúa como neuroesteroide. Su deficiencia se asocia con ánimo bajo y fatiga. La K2 dirige la vitamina D a los tejidos correctos. Indicada especialmente con poca exposición solar.',
+  'valeriana':'La valeriana actúa sobre los receptores GABA del cerebro sin generar dependencia. Efecto apreciable a partir del séptimo día de uso continuado. Infusión 30-60 minutos antes de dormir.',
+  'rhodiola':'La rhodiola actúa sobre el eje HPA reduciendo el cortisol en agotamiento mental. Indicada en burnout y ánimo bajo. Tómala por la mañana — puede ser activadora. Contraindicada con ISRS.',
+  'default':'Puedo explicarte más sobre tus recomendaciones de hoy, el funcionamiento de cada suplemento o planta, cómo interpretar tus EVAs, o cómo funciona el sistema de Kair. ¿Qué necesitas saber?'
+};
+
+function gaiaLocalResponse(msg) {
+  const m=msg.toLowerCase();
+  for (const [key,response] of Object.entries(GAIA_KB)) { if (m.includes(key)) return response; }
+  return GAIA_KB.default;
+}
+
+async function getGaiaAI(msg) {
+  if (!GEMINI_API_KEY) return null;
+  try {
+    const context=`Eres GAIA, el asistente de bienestar de la app Kair. Solo respondes sobre recomendaciones de Kair: hábitos, alimentos, suplementos naturales, fitoterapia y técnicas emocionales. Sé breve, preciso y basado en evidencia. No diagnostiques ni prescribas. Perfil: ${currentId?`usuario activo (${userProfile?.mae_perfil||'desconocido'})`:'invitado'}.`;
+    const res=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent`,{
+      method:'POST',
+      headers:{'Content-Type':'application/json','x-goog-api-key':GEMINI_API_KEY},
+      body:JSON.stringify({contents:[{parts:[{text:`${context}\n\nPregunta: ${msg}`}]}]})
+    });
+    const data=await res.json();
+    if (!res.ok){console.error('Gemini:',data);return null;}
+    return data?.candidates?.[0]?.content?.parts?.[0]?.text||null;
+  } catch(e){console.error(e);return null;}
+}
+
+function toggleGaia() {
+  const p=document.getElementById('gaiaPanel');
+  p.style.display=p.style.display==='flex'?'none':'flex';
+}
+
+async function sendGaia() {
+  const input=document.getElementById('gaiaInput');
+  const msg=input.value.trim();
+  if (!msg) return;
+  input.value='';
+  addGaiaMsg(msg,'user');
+  addGaiaMsg('...','bot','typing');
+  let res=await getGaiaAI(msg);
+  if (!res) res=gaiaLocalResponse(msg);
+  const t=document.querySelector('.gaia-msg.typing');
+  if (t) t.remove();
+  addGaiaMsg(res,'bot');
+}
+
+function addGaiaMsg(text,type,cls) {
+  const msgs=document.getElementById('gaiaMessages');
+  const div=document.createElement('div');
+  div.className=`gaia-msg ${type}${cls?' '+cls:''}`;
+  div.textContent=text;
+  msgs.appendChild(div);
+  msgs.scrollTop=msgs.scrollHeight;
+}
+
+// ─── INIT ──────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded',()=>{
+  ['tristeza','estres','fatiga','sueno','digestion'].forEach(id=>{
+    const s=document.getElementById('slide-'+id);
+    const l=document.getElementById('val-'+id);
+    s.addEventListener('input',()=>{l.textContent=s.value;});
+  });
+});
+
+// ─── INSTALAR ──────────────────────────────────────────
+function openInstallHelp() {
+  alert('iPhone / iPad (Safari)\nPulsa el botón de compartir → "Añadir a pantalla de inicio"\n\nAndroid (Chrome)\nMenú (⋮) → "Añadir a pantalla de inicio"\n\nMac (Safari)\nBarra de menú → Archivo → "Añadir al Dock"');
+}
+
+// ─── RECORDATORIO ICS ──────────────────────────────────
+(function(){
+  function pad(n){return String(n).padStart(2,'0');}
+  function createIcs(t){
+    const now=new Date();
+    const ds=now.toISOString().replace(/[-:]/g,'').split('.')[0]+'Z';
+    const y=now.getFullYear(),m=pad(now.getMonth()+1),d=pad(now.getDate());
+    let h=pad(now.getHours()),mi=pad(now.getMinutes());
+    if(t&&t.includes(':')){const p=t.split(':');h=pad(parseInt(p[0]));mi=pad(parseInt(p[1]));}
+    const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Kair//App//ES','BEGIN:VEVENT',`UID:${ds}@kair`,`DTSTAMP:${ds}`,'SUMMARY:Registro diario · Kair',`DTSTART:${y}${m}${d}T${h}${mi}00`,'RRULE:FREQ=DAILY','DESCRIPTION:Recordatorio para tu registro diario en Kair.','END:VEVENT','END:VCALENDAR'].join('\r\n');
+    const blob=new Blob([ics],{type:'text/calendar;charset=utf-8'});
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement('a');a.href=url;a.download='recordatorio-kair.ics';
+    document.body.appendChild(a);a.click();document.body.removeChild(a);URL.revokeObjectURL(url);
+    alert('Archivo descargado. Ábrelo para añadirlo a tu calendario.');
+  }
+  window.openReminderModal=function(){
+    const now=new Date();
+    document.getElementById('reminderTime').value=`${pad(now.getHours())}:${pad(now.getMinutes())}`;
+    document.getElementById('reminderModal').style.display='flex';
+  };
+  window.closeReminderModal=function(){document.getElementById('reminderModal').style.display='none';};
+  window.confirmReminder=function(){
+    const t=document.getElementById('reminderTime').value;
+    if(!t){alert('Selecciona una hora.');return;}
+    createIcs(t);closeReminderModal();
+  };
+})();
+
+if('serviceWorker' in navigator){
+  window.addEventListener('load',()=>{
+    navigator.serviceWorker.register('./service-worker.js').catch(e=>console.log('SW:',e));
+  });
+}
+</script>
+</body>
+</html>
